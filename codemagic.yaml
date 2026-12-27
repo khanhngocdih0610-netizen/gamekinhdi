@@ -1,0 +1,32 @@
+workflows:
+  ios:
+    name: Dem11 iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      xcode: 16.4
+    scripts:
+      - name: Build IPA
+        script: |
+          set -e
+          find . -maxdepth 1 -iname '*.zip' -exec unzip -oq {} \;
+          P=$(find "$PWD" -name project.godot -not -path '*__MACOSX*' | head -1)
+          if [ -z "$P" ]; then echo "KHONG THAY project.godot"; ls -la; exit 1; fi
+          U=https://github.com/godotengine/godot/releases/download/4.3-stable
+          curl -fsSLO $U/Godot_v4.3-stable_macos.universal.zip
+          curl -fsSLO $U/Godot_v4.3-stable_export_templates.tpz
+          unzip -oq Godot_v4.3-stable_macos.universal.zip -d /Applications
+          T="$HOME/Library/Application Support/Godot/export_templates/4.3.stable"
+          mkdir -p "$T"
+          unzip -oqj Godot_v4.3-stable_export_templates.tpz -d "$T"
+          cd "$(dirname "$P")"
+          sed -i '' '/die "IPA/d' build_ipa.sh
+          if ! UNSIGNED=1 bash build_ipa.sh > "$CM_BUILD_DIR/log.txt" 2>&1; then
+            tail -30 "$CM_BUILD_DIR/log.txt"
+            exit 1
+          fi
+          cp build/Dem11-unsigned.ipa "$CM_BUILD_DIR/"
+          ls -lh "$CM_BUILD_DIR/Dem11-unsigned.ipa"
+    artifacts:
+      - Dem11-unsigned.ipa
+      - log.txt

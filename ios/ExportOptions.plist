@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>method</key><string>debugging</string>
+<key>teamID</key><string>ABCDE12345</string>
+<key>signingStyle</key><string>automatic</string>
+<key>distributionBundleIdentifier</key><string>com.example.dem11</string>
+<key>stripSwiftSymbols</key><true/>
+<key>compileBitcode</key><false/>
+</dict></plist>
